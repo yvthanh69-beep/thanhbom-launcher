@@ -1,0 +1,36 @@
+name: Build ThanhBom launcher APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK components (build-tools 35 & android-35)
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platforms;android-35"
+
+      - name: Build APK using build.sh
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload ThanhBom launcher APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThanhBom-launcher-APK
+          path: anyauto.apk
